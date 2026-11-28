@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "PS029 Digital Knowledge Platform",
+    "_postman_id": "ps029-dkp-collection",
+    "description": "Complete API collection for PS029: Digital Knowledge Platform & Content Access Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8080", "type": "string"},
+    {"key": "admin_token", "value": "", "type": "string"},
+    {"key": "student_token", "value": "", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "1. Auth Service",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newstudent\",\n  \"email\": \"newstudent@scholarsphere.com\",\n  \"password\": \"mypassword\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"]}
+          }
+        },
+        {
+          "name": "Login as Admin (save token)",
+          "event": [{"listen": "test", "script": {"exec": ["var r = pm.response.json(); pm.collectionVariables.set('admin_token', r.token); pm.test('Got token', () => pm.expect(r.token).to.be.a('string'));"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}"},
+            "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]}
+          }
+        },
+        {
+          "name": "Login as Student (save token)",
+          "event": [{"listen": "test", "script": {"exec": ["var r = pm.response.json(); pm.collectionVariables.set('student_token', r.token); pm.test('Got token', () => pm.expect(r.token).to.be.a('string'));"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"username\": \"student\", \"password\": \"student123\"}"},
+            "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]}
+          }
+        },
+        {
+          "name": "Validate Token",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/auth/validate?token={{admin_token}}", "host": ["{{base_url}}"], "path": ["auth", "validate"], "query": [{"key": "token", "value": "{{admin_token}}"}]}
+          }
+        },
+        {
+          "name": "Invalid Login (401)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"username\": \"admin\", \"password\": \"wrongpassword\"}"},
+            "url": {"raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Content Service",
+      "item": [
+        {
+          "name": "Get All Content (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/content", "host": ["{{base_url}}"], "path": ["api", "content"]}
+          }
+        },
+        {
+          "name": "Get Content by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/content/1", "host": ["{{base_url}}"], "path": ["api", "content", "1"]}
+          }
+        },
+        {
+          "name": "Get Content by Category",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/content/category/BOOK", "host": ["{{base_url}}"], "path": ["api", "content", "category", "BOOK"]}
+          }
+        },
+        {
+          "name": "Create Content (Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Machine Learning Fundamentals\",\n  \"category\": \"BOOK\",\n  \"description\": \"Introduction to supervised and unsupervised learning algorithms.\",\n  \"publisher\": \"MIT Press\",\n  \"publicationYear\": 2024,\n  \"accessLevel\": \"STUDENT\",\n  \"subscriptionRequired\": false\n}"
+            },
+            "url": {"raw": "{{base_url}}/api/content", "host": ["{{base_url}}"], "path": ["api", "content"]}
+          }
+        },
+        {
+          "name": "Create Content as Student (403)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"title\": \"Forbidden\", \"category\": \"BOOK\"}"},
+            "url": {"raw": "{{base_url}}/api/content", "host": ["{{base_url}}"], "path": ["api", "content"]}
+          }
+        },
+        {
+          "name": "Update Content (Admin only)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated: Java Microservices\",\n  \"category\": \"BOOK\",\n  \"description\": \"Updated description.\",\n  \"accessLevel\": \"STUDENT\",\n  \"subscriptionRequired\": false\n}"
+            },
+            "url": {"raw": "{{base_url}}/api/content/1", "host": ["{{base_url}}"], "path": ["api", "content", "1"]}
+          }
+        },
+        {
+          "name": "Access without Token (401)",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/content", "host": ["{{base_url}}"], "path": ["api", "content"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Access Service",
+      "item": [
+        {
+          "name": "Check Access - Free Content (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/access/check/1", "host": ["{{base_url}}"], "path": ["api", "access", "check", "1"]}
+          }
+        },
+        {
+          "name": "Check Access - Paid Content (denied without subscription)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/access/check/3", "host": ["{{base_url}}"], "path": ["api", "access", "check", "3"]}
+          }
+        },
+        {
+          "name": "Subscribe to JOURNAL category",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceIdentifier\": \"JOURNAL\",\n  \"resourceType\": \"CATEGORY\",\n  \"expiryDate\": \"2027-12-31\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/api/access/subscribe", "host": ["{{base_url}}"], "path": ["api", "access", "subscribe"]}
+          }
+        },
+        {
+          "name": "List My Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/access/subscriptions", "host": ["{{base_url}}"], "path": ["api", "access", "subscriptions"]}
+          }
+        },
+        {
+          "name": "Admin checks paid content (always granted)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/access/check/3", "host": ["{{base_url}}"], "path": ["api", "access", "check", "3"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Usage Service",
+      "item": [
+        {
+          "name": "Record Access Event",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"student\",\n  \"contentId\": 1,\n  \"action\": \"READ_START\"\n}"},
+            "url": {"raw": "{{base_url}}/api/usage/record", "host": ["{{base_url}}"], "path": ["api", "usage", "record"]}
+          }
+        },
+        {
+          "name": "Get My Reading History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/usage/history", "host": ["{{base_url}}"], "path": ["api", "usage", "history"]}
+          }
+        },
+        {
+          "name": "Get Content Engagement Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/usage/stats/1", "host": ["{{base_url}}"], "path": ["api", "usage", "stats", "1"]}
+          }
+        },
+        {
+          "name": "Get All Records (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/usage/all", "host": ["{{base_url}}"], "path": ["api", "usage", "all"]}
+          }
+        },
+        {
+          "name": "Get History without Token (401)",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/usage/history", "host": ["{{base_url}}"], "path": ["api", "usage", "history"]}
+          }
+        }
+      ]
+    }
+  ]
+}

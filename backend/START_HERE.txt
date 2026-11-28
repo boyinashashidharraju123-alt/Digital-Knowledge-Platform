@@ -1,0 +1,20 @@
+START HERE
+
+1. Prerequisites: JDK 17 and Node.js.
+2. Build & test all 6 backend microservices:
+   cd backend
+   .\mvn.cmd package
+3. Start all 6 backend services (Eureka 8761, Auth 8081, Knowledge 8082, Access 8083, Usage 8084, API Gateway 8080):
+   powershell -ExecutionPolicy Bypass -File .\launch-all.ps1
+4. Start the React frontend (from project root):
+   npm run dev
+5. Open http://localhost:5173 in your browser (or http://localhost:8761 for Eureka).
+6. Run end-to-end verification:
+   powershell -ExecutionPolicy Bypass -File ..\test-e2e.ps1
+7. Stop all backend services when finished:
+   powershell -ExecutionPolicy Bypass -File .\stop-all.ps1
+
+Demo accounts:
+- admin / admin123 (ADMIN)
+- student / student123 (STUDENT)
+- researcher / research123 (STUDENT)

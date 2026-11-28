@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.klu</groupId>
+    <artifactId>digital-knowledge-platform-parent</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>Digital Knowledge Platform Parent</name>
+    <description>Root Aggregator POM for PS029 Digital Knowledge Platform</description>
+
+    <modules>
+        <module>eureka-server</module>
+        <module>auth-service</module>
+        <module>knowledge-service</module>
+        <module>access-service</module>
+        <module>usage-service</module>
+        <module>api-gateway</module>
+    </modules>
+</project>
