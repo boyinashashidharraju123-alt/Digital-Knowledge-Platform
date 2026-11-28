@@ -21,6 +21,12 @@ services:
         value: https://dkp-eureka-server.onrender.com/eureka/
       - key: EUREKA_INSTANCE_HOSTNAME
         value: dkp-auth-service.onrender.com
+      - key: EUREKA_PREFER_IP
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
 
@@ -37,6 +43,12 @@ services:
         value: https://dkp-eureka-server.onrender.com/eureka/
       - key: EUREKA_INSTANCE_HOSTNAME
         value: dkp-knowledge-service.onrender.com
+      - key: EUREKA_PREFER_IP
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
       - key: JWT_SECRET
         fromService:
           type: web
@@ -56,6 +68,12 @@ services:
         value: https://dkp-eureka-server.onrender.com/eureka/
       - key: EUREKA_INSTANCE_HOSTNAME
         value: dkp-access-service.onrender.com
+      - key: EUREKA_PREFER_IP
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
       - key: JWT_SECRET
         fromService:
           type: web
@@ -75,6 +93,12 @@ services:
         value: https://dkp-eureka-server.onrender.com/eureka/
       - key: EUREKA_INSTANCE_HOSTNAME
         value: dkp-usage-service.onrender.com
+      - key: EUREKA_PREFER_IP
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
       - key: JWT_SECRET
         fromService:
           type: web
@@ -94,6 +118,12 @@ services:
         value: https://dkp-eureka-server.onrender.com/eureka/
       - key: EUREKA_INSTANCE_HOSTNAME
         value: dkp-api-gateway.onrender.com
+      - key: EUREKA_PREFER_IP
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
       - key: JWT_SECRET
         fromService:
           type: web
