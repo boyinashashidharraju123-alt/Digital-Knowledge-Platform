@@ -7,9 +7,6 @@ services:
     dockerContext: backend
     plan: free
     region: oregon
-    envVars:
-      - key: PORT
-        value: 8761
 
   # 2. Auth Service
   - type: web
@@ -20,14 +17,10 @@ services:
     plan: free
     region: oregon
     envVars:
-      - key: PORT
-        value: 8081
       - key: EUREKA_SERVER_URL
-        fromService:
-          type: web
-          name: dkp-eureka-server
-          property: host
-        transform: "https://${host}/eureka/"
+        value: https://dkp-eureka-server.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: dkp-auth-service.onrender.com
       - key: JWT_SECRET
         generateValue: true
 
@@ -40,14 +33,10 @@ services:
     plan: free
     region: oregon
     envVars:
-      - key: PORT
-        value: 8082
       - key: EUREKA_SERVER_URL
-        fromService:
-          type: web
-          name: dkp-eureka-server
-          property: host
-        transform: "https://${host}/eureka/"
+        value: https://dkp-eureka-server.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: dkp-knowledge-service.onrender.com
       - key: JWT_SECRET
         fromService:
           type: web
@@ -63,14 +52,10 @@ services:
     plan: free
     region: oregon
     envVars:
-      - key: PORT
-        value: 8083
       - key: EUREKA_SERVER_URL
-        fromService:
-          type: web
-          name: dkp-eureka-server
-          property: host
-        transform: "https://${host}/eureka/"
+        value: https://dkp-eureka-server.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: dkp-access-service.onrender.com
       - key: JWT_SECRET
         fromService:
           type: web
@@ -86,14 +71,10 @@ services:
     plan: free
     region: oregon
     envVars:
-      - key: PORT
-        value: 8084
       - key: EUREKA_SERVER_URL
-        fromService:
-          type: web
-          name: dkp-eureka-server
-          property: host
-        transform: "https://${host}/eureka/"
+        value: https://dkp-eureka-server.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: dkp-usage-service.onrender.com
       - key: JWT_SECRET
         fromService:
           type: web
@@ -109,14 +90,10 @@ services:
     plan: free
     region: oregon
     envVars:
-      - key: PORT
-        value: 8080
       - key: EUREKA_SERVER_URL
-        fromService:
-          type: web
-          name: dkp-eureka-server
-          property: host
-        transform: "https://${host}/eureka/"
+        value: https://dkp-eureka-server.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_HOSTNAME
+        value: dkp-api-gateway.onrender.com
       - key: JWT_SECRET
         fromService:
           type: web
