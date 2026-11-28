@@ -36,3 +36,18 @@ export function detectUserIdType(rawId) {
     isValid: false,
   };
 }
+
+const DEMO_ID_TO_USERNAME = {
+  "2400030001": "admin",
+  "123": "student",
+  "124": "researcher",
+};
+
+/**
+ * Maps known demo numeric IDs to their seeded backend usernames
+ * (admin, student, researcher) while passing newly registered numeric IDs through as-is.
+ */
+export function resolveBackendUsername(userId) {
+  const clean = (userId || "").trim();
+  return DEMO_ID_TO_USERNAME[clean] || clean;
+}

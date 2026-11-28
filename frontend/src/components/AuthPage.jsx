@@ -11,7 +11,7 @@ import {
   Layers,
 } from "lucide-react";
 import { api } from "../services/api";
-import { detectUserIdType } from "../utils/idDetection";
+import { detectUserIdType, resolveBackendUsername } from "../utils/idDetection";
 import { localLogin, getRegistry } from "../utils/idGeneration";
 
 export function AuthPage({ onAuthSuccess, notify }) {
@@ -65,9 +65,9 @@ export function AuthPage({ onAuthSuccess, notify }) {
         (r) => r.userId === cleanId
       );
 
-      // Registration uses email as backend username.
-      // If the generated ID exists locally, use its email for backend login.
-      const backendUsername = localRecord?.email || cleanId;
+      // Demo numeric IDs map to seeded backend usernames (admin, student, researcher);
+      // newly registered accounts use their generated numeric ID as backend username.
+      const backendUsername = localRecord?.userId || resolveBackendUsername(cleanId);
 
       try {
         const data = await api.login(backendUsername, password);

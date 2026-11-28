@@ -11,7 +11,11 @@ import {
   UserRound,
 } from "lucide-react";
 import { api } from "../services/api.js";
-import { localRegister } from "../utils/idGeneration";
+import {
+  generateCustomerId,
+  generateEmployeeId,
+  localRegister,
+} from "../utils/idGeneration";
 
 // ─── Validation helpers ────────────────────────────────────────────────────────
 function validateEmail(v) {
@@ -163,11 +167,14 @@ export function RegisterPage() {
     setErrors({});
     setLoading(true);
 
-    // Try backend first (api.register exists in the api.js service)
+    const assignedUserId =
+      userType === "EMPLOYEE" ? generateEmployeeId() : generateCustomerId();
+
+    // Try backend first (register using the generated numeric ID as username)
     let registered = false;
     try {
       await api.register({
-        username: email.trim(),
+        username: assignedUserId,
         email: email.trim(),
         password,
         role: userType === "EMPLOYEE" ? "ADMIN" : "STUDENT",
