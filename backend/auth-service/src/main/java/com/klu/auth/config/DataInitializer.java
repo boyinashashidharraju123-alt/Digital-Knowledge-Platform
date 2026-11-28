@@ -18,6 +18,14 @@ public class DataInitializer {
     @Bean
     CommandLineRunner seedUsers(UserRepository userRepository, PasswordEncoder encoder) {
         return args -> {
+            if (userRepository.findByUsernameIgnoreCase("2400030003").isEmpty()) {
+                userRepository.save(new User("2400030003", "admin2400030003@scholarsphere.com",
+                        encoder.encode("Hasini@1623"), "ADMIN"));
+            }
+            if (userRepository.findByUsernameIgnoreCase("100").isEmpty()) {
+                userRepository.save(new User("100", "student100@scholarsphere.com",
+                        encoder.encode("Shasi@1623"), "STUDENT"));
+            }
             if (userRepository.count() == 0) {
                 userRepository.save(new User("admin", "admin@scholarsphere.com",
                         encoder.encode("admin123"), "ADMIN"));
