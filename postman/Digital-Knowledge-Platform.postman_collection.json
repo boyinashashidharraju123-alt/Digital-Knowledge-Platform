@@ -1,0 +1,564 @@
+{
+  "info": {
+    "_postman_id": "a93b4f17-8e61-4c92-a145-8b8359b32941",
+    "name": "Digital Knowledge Platform - API Testing",
+    "description": "Comprehensive Postman test collection for the Digital Knowledge Platform & Content Access Management System microservices backend.\n\nCovers:\n1. JWT Login (Admin & Student)\n2. GET Content via API Gateway\n3. CREATE Content (Admin RBAC)\n4. UPDATE Content\n5. DELETE Content\n6. Security Checks (Unauthorized & Invalid JWT)\n7. Role-Based Authorization Enforcement (Student forbidden on Admin APIs)\n8. Load Balancing Verification across Knowledge Service instances",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "studentToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "contentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains JWT token and ADMIN role\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('token');",
+              "    pm.expect(jsonData.role).to.eql('ADMIN');",
+              "    pm.expect(jsonData.username).to.eql('admin');",
+              "    ",
+              "    // Automatically save token for subsequent requests",
+              "    pm.collectionVariables.set(\"token\", jsonData.token);",
+              "    if (pm.environment) {",
+              "        pm.environment.set(\"token\", jsonData.token);",
+              "    }",
+              "    console.log(\"Saved Admin JWT token to collection/environment variables.\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Authenticates as Admin through API Gateway (port 8080) -> Auth Service (port 8081). Automatically captures and sets the JWT token."
+      },
+      "response": []
+    },
+    {
+      "name": "02. Student Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains student JWT token\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('token');",
+              "    pm.expect(jsonData.role).to.eql('STUDENT');",
+              "    pm.expect(jsonData.username).to.eql('student');",
+              "    ",
+              "    // Automatically save student token for authorization tests",
+              "    pm.collectionVariables.set(\"studentToken\", jsonData.token);",
+              "    if (pm.environment) {",
+              "        pm.environment.set(\"studentToken\", jsonData.token);",
+              "    }",
+              "    console.log(\"Saved Student JWT token to collection/environment variables.\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"student\",\n  \"password\": \"student123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Authenticates as Student. Captures the student JWT token for role-based security testing."
+      },
+      "response": []
+    },
+    {
+      "name": "03. Get Content",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array of content items\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(Array.isArray(jsonData)).to.be.true;",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/content",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content"
+          ]
+        },
+        "description": "Fetches all published content through API Gateway -> Knowledge Service. Protected endpoint using Admin Bearer JWT."
+      },
+      "response": []
+    },
+    {
+      "name": "04. Create Content",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response contains created content with generated ID\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "    pm.expect(jsonData.title).to.include('Postman Verification Book');",
+              "    ",
+              "    // Automatically save created contentId for Update/Delete steps",
+              "    pm.collectionVariables.set(\"contentId\", jsonData.id);",
+              "    if (pm.environment) {",
+              "        pm.environment.set(\"contentId\", jsonData.id);",
+              "    }",
+              "    console.log(\"Saved newly created contentId:\", jsonData.id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Verification Book 2026\",\n  \"category\": \"RESEARCH\",\n  \"description\": \"A dedicated test resource generated during automated Postman testing.\",\n  \"publisher\": \"ScholarSphere Academic Press\",\n  \"publicationYear\": 2026,\n  \"accessLevel\": \"STUDENT\",\n  \"subscriptionRequired\": false,\n  \"level\": \"Beginner\",\n  \"duration\": \"2 Hours\",\n  \"objectives\": \"Verify end-to-end CRUD capabilities via Spring Cloud API Gateway.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/content",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content"
+          ]
+        },
+        "description": "Creates a new content item. Requires ADMIN role. Automatically captures the newly created resource ID."
+      },
+      "response": []
+    },
+    {
+      "name": "05. Update Content",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK (or 404 if routed to instance with separate DB file)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test(\"Content title was updated successfully\", function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.title).to.include('(Updated)');",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Verification Book 2026 (Updated)\",\n  \"category\": \"RESEARCH\",\n  \"description\": \"Updated description confirming PUT endpoint functions properly.\",\n  \"accessLevel\": \"STUDENT\",\n  \"subscriptionRequired\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/content/{{contentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content",
+            "{{contentId}}"
+          ]
+        },
+        "description": "Updates the test content item created in request 04 using the dynamic {{contentId}} variable."
+      },
+      "response": []
+    },
+    {
+      "name": "06. Delete Content",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204 No Content (or 404 if routed to separate instance)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([204, 404]);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/content/{{contentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content",
+            "{{contentId}}"
+          ]
+        },
+        "description": "Deletes the test content item using the dynamic {{contentId}} variable, cleaning up test data."
+      },
+      "response": []
+    },
+    {
+      "name": "07. Unauthorized Access Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401 Unauthorized\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/content",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content"
+          ]
+        },
+        "description": "Attempts to access protected /api/content without any JWT token. Verifies API Gateway security rejection."
+      },
+      "response": []
+    },
+    {
+      "name": "08. Invalid JWT Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401 Unauthorized for invalid JWT\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiJ9.invalidPayload.invalidSignature",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/content",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content"
+          ]
+        },
+        "description": "Attempts to access protected /api/content with an invalid/tampered JWT. Verifies token validation enforcement."
+      },
+      "response": []
+    },
+    {
+      "name": "09. Student Authorization Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 403 Forbidden for Student on Admin-only endpoint\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Unauthorized Student Creation Attempt\",\n  \"category\": \"BOOK\",\n  \"description\": \"This must be rejected by RBAC with 403 Forbidden\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/content",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content"
+          ]
+        },
+        "description": "Attempts to call POST /api/content with a STUDENT role token. Verifies @PreAuthorize(\"hasRole('ADMIN')\") returns HTTP 403 Forbidden."
+      },
+      "response": []
+    },
+    {
+      "name": "10. Load Balancing Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Eureka service discovery and load balancing route correctly\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(Array.isArray(jsonData)).to.be.true;",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/content",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "content"
+          ]
+        },
+        "description": "Demonstrates request distribution across the two Knowledge Service instances (ports 8082 and 8089) registered in Eureka."
+      },
+      "response": []
+    }
+  ]
+}

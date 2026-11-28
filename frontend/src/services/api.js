@@ -36,6 +36,8 @@ export function setUnauthorizedHandler(fn) {
   onUnauthorizedCallback = fn;
 }
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
 async function request(url, options = {}) {
   const session = getStoredSession();
   const headers = {
@@ -47,15 +49,19 @@ async function request(url, options = {}) {
     headers.Authorization = `Bearer ${session.token}`;
   }
 
+  const resolvedUrl = url.startsWith("http://") || url.startsWith("https://")
+    ? url
+    : `${API_BASE_URL}${url.startsWith("/") ? url : `/${url}`}`;
+
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(resolvedUrl, {
       ...options,
       headers,
     });
   } catch {
     const err = new Error(
-      "Cannot reach the API Gateway on port 8080. Ensure all microservices are running."
+      "Cannot reach the API Gateway. Ensure all microservices and gateway are running."
     );
     err.status = 0;
     throw err;
